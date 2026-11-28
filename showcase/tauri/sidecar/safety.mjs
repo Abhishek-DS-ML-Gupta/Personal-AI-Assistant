@@ -396,11 +396,46 @@ function checkSimple(text, pipeIn, home, cwd = home, opts = {}) {
 // The files a wildcard argument would match (at most a few thousand), or null when that can't be worked out
 // (** over whole trees, or no glob support): then it asks.
 function globHits(t, home, cwd) {
-  if (/\*\*/.test(t) || typeof fs.globSync !== 'function') return null;
+  if (/\*\*/.test(t)) return null;
+  const base = slash(cwd ?? home);
   const pattern = t.startsWith('~/') ? path.join(slash(home), t.slice(2)) : t;
+  if (typeof fs.globSync === 'function') {
+    try {
+      return fs.globSync(pattern, { cwd: base }).slice(0, 5000).map((h) => (isAbs(slash(h)) ? slash(h) : path.join(base, slash(h))));
+    } catch { return null; }
+  }
+  // Fallback for Node < 22 (no fs.globSync): walk segment by segment without crossing '**'.
   try {
-    const hits = fs.globSync(pattern, { cwd: slash(cwd ?? home) }).slice(0, 5000).map((h) => (isAbs(slash(h)) ? slash(h) : path.join(slash(cwd ?? home), slash(h))));
-    return hits;
+    const abs = isAbs(slash(pattern)) ? slash(pattern) : path.join(base, slash(pattern));
+    const parts = abs.split('/').filter((p, i) => i === 0 || p !== '');
+    let dirs = [parts[0] === '' ? '/' : parts[0] + (parts[0].endsWith(':') ? '/' : '')];
+    for (let i = 1; i < parts.length; i++) {
+      const seg = parts[i];
+      const next = [];
+      if (!/[*?[]/.test(seg)) {
+        for (const d of dirs) {
+          const p = path.posix.join(d, seg);
+          if (fs.existsSync(p)) next.push(p);
+        }
+      } else {
+        const re = new RegExp('^' + seg.replace(/[.+^${}()|\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$');
+        for (const d of dirs) {
+          let entries;
+          try { entries = fs.readdirSync(d); } catch { continue; }
+          for (const e of entries) {
+            if (e.startsWith('.') && !seg.startsWith('.')) continue;
+            if (re.test(e)) {
+              next.push(path.posix.join(d, e));
+              if (next.length >= 5000) break;
+            }
+          }
+          if (next.length >= 5000) break;
+        }
+      }
+      dirs = next;
+      if (!dirs.length) break;
+    }
+    return dirs.slice(0, 5000);
   } catch { return null; }
 }
 
