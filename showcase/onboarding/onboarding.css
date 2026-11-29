@@ -33,31 +33,31 @@
 }
 
 :root {
-  --bg: #051214;
-  --panel: #071a1c;
-  --ink: #e8fffa;
-  --ink-2: #b4d8d1;
-  --ink-3: #8ab8b0;
-  --accent: #78ffe2;
-  --accent-hi: #a8ffed;
-  --accent-lo: #5ce6c9;
-  --accent-ink: #032722;
-  --line: #1d4a48;
-  --line-hi: #2f7c74;
-  --line-hot: #4fbfa9;
-  --danger: #ffb4a8;
+  --bg: #eef3fb;
+  --panel: rgba(255, 255, 255, 0.80);
+  --ink: #111827;
+  --ink-2: #3f4a5c;
+  --ink-3: #6b778c;
+  --accent: #0ea5e9;
+  --accent-hi: #38bdf8;
+  --accent-lo: #0284c7;
+  --accent-ink: #ffffff;
+  --line: rgba(148, 163, 184, 0.34);
+  --line-hi: rgba(255, 255, 255, 0.92);
+  --line-hot: rgba(14, 165, 233, 0.55);
+  --danger: #dc2626;
   --ease: cubic-bezier(.2, .8, .2, 1);
   --display: "Doto", ui-monospace, monospace;
   --mono: "Martian Mono", "Jarvis Arabic", ui-monospace, "SF Mono", Menlo, monospace;
-  color-scheme: dark;
+  color-scheme: light;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
   background:
-    radial-gradient(520px 420px at 150px 330px, rgba(40, 170, 150, 0.16), transparent 70%),
-    radial-gradient(circle at 50% 50%, rgba(80, 210, 190, 0.09) 0.9px, transparent 1.3px) 0 0 / 8px 8px,
-    var(--bg);
+    radial-gradient(640px 460px at 140px 260px, rgba(56, 189, 248, 0.22), transparent 68%),
+    radial-gradient(560px 420px at 85% 18%, rgba(167, 139, 250, 0.16), transparent 65%),
+    linear-gradient(145deg, #f8fbff 0%, #eef3fb 55%, #e6eef9 100%);
   color: var(--ink);
   font: 400 12px/1.55 var(--mono);
   font-stretch: 87.5%;
@@ -67,60 +67,64 @@ body {
 }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* ---------- pixel frame ----------
-   The element paints its frame colour and is clipped to stepped corners; ::before paints the fill
-   inside it. Set --bc (frame), --fill (inside) and --bw (frame width) per component. */
+/* ---------- milky modern shiny glass frame ---------- */
 .px {
   --s: 2px;
   --bc: var(--line);
   --fill: var(--panel);
-  --bw: 2px;
-  --notch: polygon(
-    calc(var(--s) * 2) 0, calc(100% - var(--s) * 2) 0, calc(100% - var(--s) * 2) var(--s), calc(100% - var(--s)) var(--s),
-    calc(100% - var(--s)) calc(var(--s) * 2), 100% calc(var(--s) * 2), 100% calc(100% - var(--s) * 2),
-    calc(100% - var(--s)) calc(100% - var(--s) * 2), calc(100% - var(--s)) calc(100% - var(--s)),
-    calc(100% - var(--s) * 2) calc(100% - var(--s)), calc(100% - var(--s) * 2) 100%, calc(var(--s) * 2) 100%,
-    calc(var(--s) * 2) calc(100% - var(--s)), var(--s) calc(100% - var(--s)), var(--s) calc(100% - var(--s) * 2),
-    0 calc(100% - var(--s) * 2), 0 calc(var(--s) * 2), var(--s) calc(var(--s) * 2), var(--s) var(--s), calc(var(--s) * 2) var(--s));
+  --bw: 1px;
   position: relative; isolation: isolate;
-  background: var(--bc);
-  clip-path: var(--notch);
-  transition: background-color .15s var(--ease);
+  background: var(--fill);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: var(--bw) solid var(--bc);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  transition: background-color .18s var(--ease), border-color .18s var(--ease), box-shadow .18s var(--ease), transform .18s var(--ease);
 }
 .px::before {
-  content: ""; position: absolute; inset: var(--bw); z-index: -1;
-  background: var(--fill);
-  clip-path: var(--notch);
-  transition: background-color .15s var(--ease);
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.12) 48%, transparent 100%);
+  pointer-events: none;
 }
-/* clip-path hides outlines, so keyboard focus shows as a thick white frame with a dark inner ring. */
-.px:focus-visible, .px:has(:focus-visible) { --bc: var(--ink); --bw: 3px; }
-.px:focus-visible::before, .px:has(:focus-visible)::before { box-shadow: inset 0 0 0 2px var(--bg); }
+.px:focus-visible, .px:has(:focus-visible) {
+  --bc: var(--accent);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.22), 0 8px 24px rgba(15, 23, 42, 0.08);
+}
 
-/* An LED status light: a lit square with a soft glow. */
-.led { display: inline-block; flex: none; width: 8px; height: 8px; background: #1e3f3d; }
-.led.on { background: var(--accent); box-shadow: 0 0 6px rgba(120, 255, 226, 0.9), 0 0 14px rgba(120, 255, 226, 0.35); }
-.led.busy { background: var(--accent); animation: led-blink 0.9s steps(2) infinite; }
-@keyframes led-blink { 50% { background: #1e3f3d; box-shadow: none; } }
+/* Status indicator light: soft glossy pill dot. */
+.led { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: rgba(148, 163, 184, 0.45); }
+.led.on { background: var(--accent); box-shadow: 0 0 8px rgba(14, 165, 233, 0.75), 0 0 16px rgba(56, 189, 248, 0.35); }
+.led.busy { background: var(--accent); animation: led-blink 0.9s ease-in-out infinite; }
+@keyframes led-blink { 50% { opacity: 0.35; box-shadow: none; } }
 
 /* Invisible strip along the top (where a title bar would be) that moves the window. */
 .drag { position: fixed; inset: 0 0 auto 0; height: 34px; z-index: 20; cursor: default; }
 /* The row is the window's height, so a long step scrolls inside itself instead of being cut off. */
 .shell { display: grid; grid-template-columns: 300px 1fr; grid-template-rows: minmax(0, 1fr); height: 100vh; }
 .stage { position: relative; }
-/* The pad the Sidekick stands on, like the installer's. */
+/* Glossy orb avatar for Mortassistant.gif on the onboarding stage. */
+.jarvis-gif {
+  position: fixed; left: 66px; top: 185px; width: 168px; height: 168px;
+  border-radius: 50%; object-fit: cover; pointer-events: none;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 18px 40px rgba(14, 165, 233, 0.20), 0 4px 12px rgba(15, 23, 42, 0.08), inset 0 2px 6px rgba(255, 255, 255, 0.9);
+}
+/* The pad the assistant floats over. */
 .pad {
   position: absolute; left: 70px; top: 368px; width: 160px; height: 34px;
-  border: 2px dashed rgba(120, 255, 226, 0.26); border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: radial-gradient(closest-side, rgba(56, 189, 248, 0.20), transparent);
+  border-radius: 50%;
 }
 .panel { display: flex; flex-direction: column; padding: 46px 30px 22px 10px; min-width: 0; }
 
-/* ---------- progress: the LED bar is the only step indicator ---------- */
+/* ---------- progress ---------- */
 .top { display: flex; align-items: center; margin-bottom: 22px; }
-.progress { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.progress li { width: 22px; height: 6px; background: #14302f; transition: background-color .3s var(--ease), box-shadow .3s var(--ease); }
-.progress li.done { background: #2fae9b; }
-.progress li[aria-current="step"] { background: var(--accent); box-shadow: 0 0 8px rgba(120, 255, 226, 0.75); }
+.progress { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.progress li { width: 22px; height: 6px; border-radius: 999px; background: rgba(148, 163, 184, 0.28); transition: background-color .3s var(--ease), box-shadow .3s var(--ease); }
+.progress li.done { background: var(--accent-hi); }
+.progress li[aria-current="step"] { background: var(--accent); box-shadow: 0 0 10px rgba(14, 165, 233, 0.55); }
 
 /* ---------- steps ---------- */
 /* The right padding keeps the scrollbar, when there is one, clear of the text. */

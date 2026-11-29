@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in Jarvis isn't working right.
+description: Something in Mortassitant isn't working right.
 labels: [bug]
 body:
   - type: textarea

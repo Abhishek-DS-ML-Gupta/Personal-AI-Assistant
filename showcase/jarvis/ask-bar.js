@@ -21,20 +21,17 @@
 
   const LINE = 18, LINES = 5;
   const css = `
-.ab { --ink: #e8fffa; --ink-2: #b4d8d1; --ink-3: #8ab8b0; --accent: #78ffe2; --line-hi: #2f7c74; --line-hot: #4fbfa9; --s: 2px;
-  --notch: polygon(
-    calc(var(--s) * 2) 0, calc(100% - var(--s) * 2) 0, calc(100% - var(--s) * 2) var(--s), calc(100% - var(--s)) var(--s),
-    calc(100% - var(--s)) calc(var(--s) * 2), 100% calc(var(--s) * 2), 100% calc(100% - var(--s) * 2),
-    calc(100% - var(--s)) calc(100% - var(--s) * 2), calc(100% - var(--s)) calc(100% - var(--s)),
-    calc(100% - var(--s) * 2) calc(100% - var(--s)), calc(100% - var(--s) * 2) 100%, calc(var(--s) * 2) 100%,
-    calc(var(--s) * 2) calc(100% - var(--s)), var(--s) calc(100% - var(--s)), var(--s) calc(100% - var(--s) * 2),
-    0 calc(100% - var(--s) * 2), 0 calc(var(--s) * 2), var(--s) calc(var(--s) * 2), var(--s) var(--s), calc(var(--s) * 2) var(--s));
-  position: fixed; left: 0; top: 0; z-index: 6; width: 320px; max-width: calc(100vw - 16px); box-sizing: border-box; padding: 2px;
-  background: var(--line-hot); color: #051214; clip-path: var(--notch); cursor: text; will-change: transform;
+.ab { --ink: #111827; --ink-2: #3f4a5c; --ink-3: #6b778c; --accent: #0ea5e9; --line-hi: rgba(148, 163, 184, 0.45); --line-hot: rgba(255, 255, 255, 0.92);
+  position: fixed; left: 0; top: 0; z-index: 6; width: 320px; max-width: calc(100vw - 16px); box-sizing: border-box; padding: 1px;
+  border-radius: 16px; background: linear-gradient(135deg, rgba(255,255,255,0.96), rgba(186,230,253,0.7));
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255,255,255,0.95);
+  color: var(--ink); cursor: text; will-change: transform;
   opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .14s cubic-bezier(.2, .8, .2, 1), visibility 0s .14s; }
 .ab.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .14s cubic-bezier(.2, .8, .2, 1); }
-.ab-in { display: flex; align-items: flex-start; gap: 8px; padding: 8px 12px; background: rgba(5, 18, 20, .97); color: var(--ink); clip-path: var(--notch); }
-.ab-mark { flex: none; width: 6px; height: 6px; margin-top: 6px; background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+.ab-in { display: flex; align-items: flex-start; gap: 8px; padding: 10px 14px; border-radius: 15px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(241, 246, 255, 0.88));
+  backdrop-filter: blur(22px) saturate(180%); color: var(--ink); }
+.ab-mark { flex: none; width: 7px; height: 7px; margin-top: 6px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #0284c7); box-shadow: 0 0 8px rgba(14, 165, 233, 0.6); }
 .ab-in .ab-text { display: block; flex: 1; min-width: 0; height: 18px; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 0;
   resize: none; overflow-x: hidden; overflow-y: hidden; overflow-wrap: anywhere; overscroll-behavior: contain;
   scrollbar-width: thin; scrollbar-color: var(--line-hi) transparent; appearance: none; -webkit-appearance: none;
