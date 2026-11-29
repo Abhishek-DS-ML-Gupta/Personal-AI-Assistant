@@ -1,22 +1,81 @@
-# Mortassistant (Personal AI Assistant)
+# Mortassistant — Personal AI Assistant
 
 <p align="center">
-  <img src="slides/assets/jarvis/Mortassistant.gif" alt="Mortassistant" width="200">
+  <img src="slides/assets/jarvis/Mortassistant.gif" alt="Mortassistant AI Assistant" width="200">
 </p>
 
-**Mortassistant** is a cross-platform AI desktop companion built with **Tauri (Rust)** and a **Node.js sidecar**, featuring a frosted milky-glass modern UI, voice interaction (Classic & Gemini Live), screen awareness, and local tool automation.
+<h3 align="center">Your Personal AI. Your Desktop. Your Intelligence.</h3>
+
+<p align="center">
+  A next-generation cross-platform AI desktop companion powered by Tauri, Rust, and Node.js.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Desktop-blue">
+  <img src="https://img.shields.io/badge/Rust-Tauri-orange">
+  <img src="https://img.shields.io/badge/Node.js-22%2B-green">
+  <img src="https://img.shields.io/badge/License-AGPL--3.0-blue">
+</p>
 
 ---
 
+## Overview
+
+**Mortassistant** is a personal AI desktop companion designed to bring intelligent assistance directly to your desktop.
+
+Built with **Tauri (Rust)** and a **Node.js sidecar**, Mortassistant combines a premium frosted milky-glass interface with advanced AI capabilities, voice interaction, screen awareness, persistent memory, and desktop automation.
+
+It supports multiple AI providers, local models, and real-time voice conversations, making it a flexible personal AI workspace.
+
 ## Features
 
-- **Frosted Milky-Glass UI**: Light, translucent glassmorphic interface with `Mortassistant.gif` orb avatar, floating Ask bar, tray/menu-bar panel, and onboarding wizard.
-- **Classic & Live Voice Modes**:
-  - **Classic**: On-device speech-to-text, text brain, and text-to-speech (`Fish Audio`, `Gemini TTS`, or `VoiceStudio`).
-  - **Live**: Real-time speech-to-speech via Gemini Live (default model: `gemini-4-hydrogen`).
-- **Multi-Provider Brain**: Supports Gemini (`gemini-4-hydrogen` default fast/live model), Anthropic (Claude), OpenAI (ChatGPT), DeepSeek, OpenRouter, and local models (`Ollama`, `LM Studio`).
-- **Second Brain & Memory**: Connects to your notes/second-brain folder with read-only evidence protection (`_raw`) and persistent session memory.
-- **Desktop Tools & Safety Guard**: File, shell, web search/fetch, screenshot/draw, and background agent tools guarded by `safety.mjs`.
+### ✨ Premium Desktop Experience
+- Frosted milky-glass UI with translucent surfaces.
+- Animated `Mortassistant.gif` AI orb.
+- Floating Ask bar and interactive desktop overlay.
+- System tray / menu-bar panel.
+- Guided onboarding wizard.
+
+### 🎙️ Dual Voice Modes
+
+**Classic Voice Mode**
+- On-device speech-to-text.
+- AI text processing.
+- Text-to-speech integration.
+- Supports Fish Audio, Gemini TTS, and VoiceStudio.
+
+**Gemini Live Mode**
+- Real-time speech-to-speech interaction.
+- Natural conversational experience.
+- Default model: `gemini-4-hydrogen`.
+
+### 🧠 Multi-Provider AI Brain
+
+Connect multiple AI providers through one assistant:
+
+| Provider | Integration |
+|---|---|
+| Google Gemini | Gemini AI and Live |
+| Anthropic | Claude |
+| OpenAI | ChatGPT |
+| DeepSeek | DeepSeek models |
+| OpenRouter | Multiple AI models |
+| Ollama | Local AI models |
+| LM Studio | Local model runtime |
+
+### 🗂️ Second Brain & Persistent Memory
+- Connect your personal notes and second-brain folder.
+- Read-only evidence protection using `_raw`.
+- Persistent session memory.
+- Context-aware assistance.
+
+### 🛠️ Desktop Automation & Safety
+- File operations.
+- Shell commands.
+- Web search and fetching.
+- Screenshot and drawing tools.
+- Background AI agents.
+- Safety controls managed through `safety.mjs`.
 
 ---
 
@@ -25,69 +84,130 @@
 ```text
 .
 ├── docs/
-│   ├── settings.classic.example.json   # Classic voice mode config example
-│   └── settings.live.example.json      # Gemini Live mode config example
+│   ├── settings.classic.example.json
+│   └── settings.live.example.json
+│
 ├── showcase/
-│   ├── desktop.html                    # Desktop overlay stage
-│   ├── onboarding/                     # Onboarding wizard UI & styles
-│   ├── panel/                          # Tray / menu-bar panel UI & styles
-│   ├── jarvis/                         # Frontend overlay scripts & Mortassistant.gif
+│   ├── desktop.html
+│   ├── onboarding/
+│   ├── panel/
+│   ├── jarvis/
+│   │   └── Mortassistant.gif
 │   └── tauri/
-│       ├── build.sh                    # Bundles sidecar + builds Tauri app
-│       ├── sidecar/                    # Node.js agent sidecar & tests
-│       └── src-tauri/                  # Rust Tauri shell + voice-win / hands-win helpers
-└── slides/                             # Presentation slides & assets
+│       ├── build.sh
+│       ├── sidecar/
+│       └── src-tauri/
+│
+└── slides/
+    └── Presentation assets
 ```
-
----
 
 ## Prerequisites
 
-- **Node.js**: `>= 22` (tested on `v26.13.0`)
-- **Rust & Cargo**: Stable toolchain (`rustup`)
-- **Windows**: Visual Studio Build Tools (**Desktop development with C++** workload) and Git Bash / MSYS2 UCRT64
+Before building Mortassistant, install:
 
----
+- **Node.js:** Version 22 or later.
+- **Rust & Cargo:** Stable toolchain using rustup.
+- **Windows:** Visual Studio Build Tools with Desktop development with C++ workload.
+- **Git Bash / MSYS2 UCRT64:** For development commands.
 
-## Quick Start (Build & Run)
+## Installation & Quick Start
 
-1. **Install sidecar dependencies:**
-   ```bash
-   cd showcase/tauri/sidecar
-   npm ci
-   ```
+### 1. Clone the repository
 
-2. **Run sidecar tests:**
-   ```bash
-   npm test
-   ```
+```bash
+git clone https://github.com/Abhishek-DS-ML-Gupta/Personal-AI-Assistant.git
 
-3. **Build & run the desktop app (dev build):**
-   ```bash
-   cd ..
-   ./build.sh dev
-   ./src-tauri/target/debug/Mortassistant.exe
-   ```
+cd Personal-AI-Assistant
+```
 
-4. **Build a release installer:**
-   ```bash
-   ./build.sh
-   ```
-   The installer/bundle is generated under `showcase/tauri/src-tauri/target/release/bundle/`.
+### 2. Install sidecar dependencies
 
----
+```bash
+cd showcase/tauri/sidecar
+
+npm ci
+```
+
+### 3. Run sidecar tests
+
+```bash
+npm test
+```
+
+### 4. Build and run the development application
+
+```bash
+cd ..
+
+./build.sh dev
+
+./src-tauri/target/debug/Mortassistant.exe
+```
+
+### 5. Build the release installer
+
+```bash
+./build.sh
+```
+
+The installer and application bundles are generated under:
+
+```text
+showcase/tauri/src-tauri/target/release/bundle/
+```
 
 ## Configuration
 
-Example configurations are provided in `docs/`:
-- [Classic mode example](docs/settings.classic.example.json)
-- [Live mode example (`gemini-4-hydrogen`)](docs/settings.live.example.json)
+Example configurations are available in the `docs/` directory:
 
----
+- [Classic Voice Mode](docs/settings.classic.example.json)
+- [Gemini Live Mode](docs/settings.live.example.json)
+
+Configure the appropriate AI provider credentials and application settings before using the corresponding integrations.
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Tauri | Cross-platform desktop framework |
+| Rust | Native desktop backend |
+| Node.js | AI agent sidecar |
+| JavaScript | Application logic |
+| HTML / CSS | Desktop interface |
+| Gemini Live | Real-time voice interaction |
+| Ollama / LM Studio | Local AI inference |
 
 ## License & Attribution
 
-Mortassistant (modifications) — Copyright (c) 2026 Abhishek Gupta.
+Mortassistant contains modifications and additional functionality developed by **Abhishek Gupta**.
 
-Forked from **Jarvis / Roamies**, licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0-only)**.
-See [LICENSE](LICENSE) and [README.md](README.md) for license terms and Installation Guide.
+Copyright (c) 2026 Abhishek Gupta.
+
+This project is derived from **Jarvis / Roamies**, which is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0-only)**.
+
+The original license terms continue to apply. See the [LICENSE](LICENSE) file for details.
+
+---
+
+## Author
+
+<p align="center">
+  <a href="https://github.com/Abhishek-DS-ML-Gupta">
+    <img src="https://github.com/Abhishek-DS-ML-Gupta.png" width="100" alt="Abhishek Gupta">
+  </a>
+</p>
+
+<h3 align="center">Abhishek Gupta</h3>
+
+<p align="center">
+  AI Engineer · Developer · Open Source Contributor
+</p>
+
+<p align="center">
+  <a href="https://github.com/Abhishek-DS-ML-Gupta">GitHub</a>
+</p>
+
+<p align="center">
+  Built with passion for personal AI and intelligent desktop experiences.
+</p>
