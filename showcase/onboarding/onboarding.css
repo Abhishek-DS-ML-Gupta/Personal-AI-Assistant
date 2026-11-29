@@ -1,36 +1,12 @@
 /* Setup guide. Same LED-panel world as the Sidekick and the installer: Doto (dot matrix) for headings
    and the Sidekick's voice, Martian Mono for everything else, and every tile, button, key and field
    drawn as a pixel frame with stepped corners. Fonts are SIL OFL 1.1; licences sit in fonts/. */
-@font-face {
-  font-family: "Doto";
-  src: url("fonts/doto.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: block;
-}
-@font-face {
-  font-family: "Jarvis Arabic";
-  src: url("fonts/readex-pro-arabic.woff2") format("woff2");
-  font-weight: 160 700;
-  font-display: swap;
-  /* Arabic letters only: the Latin side of every stack stays Martian Mono, spaces and all. */
-  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+2010-2011, U+204F;
-}
-@font-face {
-  font-family: "Jarvis Arabic RTL";
-  src: url("fonts/readex-pro-arabic.woff2") format("woff2");
-  font-weight: 160 700;
-  font-display: swap;
-  /* The same file, also taking the space and common punctuation: first in the stack of right-to-left text only, so
-     Arabic words and their ! . , ? sit a normal distance apart instead of a full monospace cell. */
-  unicode-range: U+0020-0021, U+0028-0029, U+002C-002E, U+003A-003B, U+003F, U+00A0, U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+2010-2011, U+204F;
-}
-@font-face {
-  font-family: "Martian Mono";
-  src: url("fonts/martian-mono.woff2") format("woff2");
-  font-weight: 100 800;
-  font-stretch: 75% 112.5%;
-  font-display: block;
-}
+@font-face { font-family: "Apercu"; src: url("fonts/Apercu regular.otf") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Apercu"; src: url("fonts/Apercu regular italic.otf") format("opentype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Apercu"; src: url("fonts/Apercu medium.otf") format("opentype"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Apercu"; src: url("fonts/Apercu medium italic.otf") format("opentype"); font-weight: 500; font-style: italic; font-display: swap; }
+@font-face { font-family: "Apercu"; src: url("fonts/Apercu bold.otf") format("opentype"); font-weight: 700 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Apercu"; src: url("fonts/Apercu bold italic.otf") format("opentype"); font-weight: 700 900; font-style: italic; font-display: swap; }
 
 :root {
   --bg: #eef3fb;
@@ -47,8 +23,8 @@
   --line-hot: rgba(14, 165, 233, 0.55);
   --danger: #dc2626;
   --ease: cubic-bezier(.2, .8, .2, 1);
-  --display: "Doto", ui-monospace, monospace;
-  --mono: "Martian Mono", "Jarvis Arabic", ui-monospace, "SF Mono", Menlo, monospace;
+  --display: "Apercu", system-ui, -apple-system, sans-serif;
+  --mono: "Apercu", system-ui, -apple-system, sans-serif;
   color-scheme: light;
 }
 * { box-sizing: border-box; }

@@ -1,5 +1,9 @@
 # Mortassistant (Personal AI Assistant)
 
+<p align="center">
+  <img src="slides/assets/jarvis/Mortassistant.gif" alt="Mortassistant" width="200">
+</p>
+
 **Mortassistant** is a cross-platform AI desktop companion built with **Tauri (Rust)** and a **Node.js sidecar**, featuring a frosted milky-glass modern UI, voice interaction (Classic & Gemini Live), screen awareness, and local tool automation.
 
 ---
