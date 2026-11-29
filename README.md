@@ -90,4 +90,4 @@ Example configurations are provided in `docs/`:
 Mortassistant (modifications) — Copyright (c) 2026 Abhishek Gupta.
 
 Forked from **Jarvis / Roamies**, licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0-only)**.
-See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for license terms and third-party notices.
+See [LICENSE](LICENSE) and [README.md](README.md) for license terms and Installation Guide.
