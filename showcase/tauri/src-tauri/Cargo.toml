@@ -6,16 +6,23 @@ license = "AGPL-3.0-only"
 description = "Mortassistant: an AI desktop companion (based on Jarvis / Roamies)"
 repository = "https://github.com/Abhishek-DS-ML-Gupta/AI-Assistant"
 
+[lib]
+name = "mortassistant_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
 [build-dependencies]
 tauri-build = { version = "=2.7.6", features = [] }
 
 [dependencies]
-tauri = { version = "=2.12.5", features = ["tray-icon", "macos-private-api"] }
+tauri = { version = "=2.12.5", features = ["macos-private-api"] }
 serde_json = "=1.0.154"
+tauri-plugin-dialog = "=2.8.4"
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri = { version = "=2.12.5", features = ["tray-icon", "macos-private-api"] }
 global-hotkey = "=0.10.0"
 tauri-plugin-single-instance = "=2.5.5"
 tauri-plugin-updater = "=2.14.1"
-tauri-plugin-dialog = "=2.8.4"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "=0.6.5"

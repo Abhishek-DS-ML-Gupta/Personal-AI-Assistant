@@ -16,6 +16,6 @@ for (const bad of ['Bob', 'Mr Friday', 'R2D2', 'Fri-day', 'okay', 'Alexa', 'x'.r
   assert.equal(r.ok, false, `${bad} is refused`);
   assert.ok(r.why.length > 5, 'with a reason');
 }
-assert.equal(wakeName({}), 'Jarvis');
+assert.equal(wakeName({}), 'Coco');
 assert.equal(wakeName({ wakeName: 'Friday' }), 'Friday');
 console.log('wake name tests: passed');

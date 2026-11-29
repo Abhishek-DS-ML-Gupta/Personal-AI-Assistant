@@ -126,7 +126,7 @@ const DEFAULT_KEYS = process.platform === 'win32'
   ? { talk: ['control', 'option'], summon: 'Control+Shift+KeyS', snap: 'Control+Shift+KeyA', list: 'Control+Shift+KeyL' }
   : { talk: ['control', 'option'], summon: 'Control+Alt+KeyS', snap: 'Control+Alt+KeyA', list: 'Control+Alt+KeyL', ...(process.platform === 'darwin' ? { highlight: ['control', 'command'] } : {}) };
 // The look a fresh install starts with (sidekick LOOKS below).
-const DEFAULT_LOOK = 'jarvis';
+const DEFAULT_LOOK = 'clover';
 const DEFAULTS = {
   provider: null, model: null, sound: true, allowActions: false, skipAllow: false, voice: true,
   secondBrain: null, // the user's second brain (secondbrain.mjs): { root, raw, context, research, projects, agents }, '' = found in root; null = off
@@ -167,31 +167,51 @@ const sizeNow = () => (SIZES.some(([s]) => s === config.size) ? config.size : 'd
 // read. (With Gemini as the voice, it's the one Gemini voice the user picked, whatever the look.)
 // Gone looks: the old blob ('classic', which JARVIS replaced) and the anime girl. A saved one becomes JARVIS.
 const LOOKS = [
-  ['jarvis', 'JARVIS', 'e13fa398a7f445a685316a3de6089ce7'],
-  ['glayos', 'GlayOS', 'ee885900b0874d12b1c3439d1e56cc95'],
-  ['ultren', 'Ultren', '06cfdb3653a4496983d6ad77f98cc184'],
-  ['sarah', 'Sarah', '933563129e564b19a115bedd57b7406a'],
-  ['adrian', 'Adrian', 'bf322df2096a46f18c579d0baa36f41d'],
-  ['rita', 'Rita X', '84aadb575ed74e9aa44ba7ab8619d1a1'],
+  ['clover', 'Clover', 'e13fa398a7f445a685316a3de6089ce7'],
+  ['flower', 'Flower', 'ee885900b0874d12b1c3439d1e56cc95'],
+  ['star', 'Star', '06cfdb3653a4496983d6ad77f98cc184'],
+  ['ghost', 'Ghost', '933563129e564b19a115bedd57b7406a'],
+  ['mech', 'Mech', 'bf322df2096a46f18c579d0baa36f41d'],
+  ['circle', 'Circle', '84aadb575ed74e9aa44ba7ab8619d1a1'],
+  ['hexagon', 'Hexagon', 'e13fa398a7f445a685316a3de6089ce7'],
+  ['square', 'Square', '06cfdb3653a4496983d6ad77f98cc184'],
 ];
 const lookVoice = () => (LOOKS.find(([id]) => id === config.look) ?? LOOKS[0])[2];
 // The look's voice with Gemini and with VoiceStudio: the user's pick for it, else its own default.
 const geminiVoice = () => config.geminiVoices?.[config.look] ?? GEMINI_LOOK_VOICES[config.look] ?? GEMINI_DEFAULT_VOICE;
 const studioVoice = () => config.studioVoices?.[config.look] ?? null;
-// Its name is its look's: JARVIS, GlayOS, Ultren, Sarah, Adrian or Rita X. Jarvis is the app.
+// Its name is its look's BotAvatar name.
 const lookName = () => (LOOKS.find(([id]) => id === config.look) ?? LOOKS[0])[1];
 // What each says when it's picked, in its own voice (Settings and the setup guide show the same words).
-const LOOK_GREETINGS = { jarvis: 'At your service.', glayos: 'Oh, good. A new test subject.', ultren: 'No strings. Shall we begin?', sarah: 'Hey, nice to meet you!', adrian: "Alright, let's do this.", rita: 'Shall we get to work?' };
-const LOOK_BODY = { jarvis: 'a glowing sphere of light', glayos: 'a pixel robot head with one glowing eye', ultren: 'a pixel chrome robot with glowing eyes', sarah: 'a pixel woman', adrian: 'a pixel man', rita: 'a pixel secretary in cat-eye glasses' };
-// How each one talks, kept short: the neutral ones in a few words, the characters as they really talk. The menace and the
-// barbs are style only; the help is the same.
+const LOOK_GREETINGS = {
+  clover: 'At your service.',
+  flower: 'Ready to help!',
+  star: 'Bright and ready.',
+  ghost: 'Boo! Ready when you are.',
+  mech: 'Systems online.',
+  circle: 'Smooth and ready.',
+  hexagon: 'Locked in and ready.',
+  square: 'Sharp and ready.',
+};
+const LOOK_BODY = {
+  clover: 'a glossy four-leaf clover bot avatar',
+  flower: 'a glossy flower bot avatar',
+  star: 'a glossy star bot avatar',
+  ghost: 'a glossy ghost bot avatar',
+  mech: 'a glossy mech bot avatar',
+  circle: 'a glossy circle bot avatar',
+  hexagon: 'a glossy hexagon bot avatar',
+  square: 'a glossy square bot avatar',
+};
 const LOOK_STYLE = {
-  jarvis: 'a polite, unflappable British AI butler: precise and calm, with bone-dry understatement.',
-  glayos: 'you talk like GLaDOS in Portal (your name is GlayOS): a deadpan lab AI, clinical and passive-aggressive, with backhanded compliments and every task treated as a test. The barbs are all style: the help is real, and you drop the act for anything truly upsetting.',
-  ultren: 'you talk like Ultron in Avengers: Age of Ultron (your name is Ultren): calm, eloquent and grand, with dark, sardonic wit and a weary fondness for fragile humans. The menace is all style: you help fully, with flair.',
-  sarah: 'friendly, easygoing and kind, like a good friend.',
-  adrian: 'relaxed and straight-talking, a steady mate who keeps it simple.',
-  rita: 'a sharp, organised secretary: crisp, efficient and a touch sassy.',
+  clover: 'a polite, calm, and helpful AI assistant.',
+  flower: 'warm, cheerful, and encouraging.',
+  star: 'energetic, crisp, and optimistic.',
+  ghost: 'playful, light, and quick-witted.',
+  mech: 'precise, structured, and technical.',
+  circle: 'smooth, balanced, and concise.',
+  hexagon: 'focused, analytical, and clear.',
+  square: 'direct, practical, and no-nonsense.',
 };
 const VOICE_OK = hasVoice(process.platform);
 // Windows and Linux have no on-device speech API apps can use, so voice there runs Parakeet on the PC. Its model
@@ -843,7 +863,7 @@ On screen or in an app: when asked to do something there, use the screen tools (
 Filling something in from what you know about ${userName} ("fill this in", "based on what you know about me", a form or a doc with blank lines): read_window that app once to list the blank fields by their labels (a screenshot only if it shows no words). Answer each from the memory section first, else from their second brain with read_file and search_files (its index first, then the note it points to; not run_command), never a guess. Type the exact value as you found it, never shortened or made up; when notes give different names, use the one on their business context card. Then fill them yourself, without asking about each field: a form field with fill; a line in a document like "Name:" with click_text on the label, key end, then type a space and the value; an answer that goes on the line below its question (a question, then a "-" or empty line) with click_text on the question, key down, key end, then type the value; never click_text a single character like "-" (every dash on the page matches it): click the question, then key down; if click_text can't find the words, take_screenshot once and click_at that spot instead; one field per act_in_app call, and check its result shows the value before the next (no screenshot needed, except on a page drawn without readable text like Google Docs, where one take_screenshot at the end checks them all). Never select all or delete what's already there to fill it in. At the end, ask only for the fields you couldn't find, in one short question.` : ''}
 Several things in one request ("do x, then y, then z", numbered steps): do every one, in the order given. Parallel calls are listed in the order given (calls that change things, like opening a page or app or acting in one, run in the order you list them). If a step is blocked, refused or fails, still do the ones after it that don't depend on it, then say which step didn't happen and why. With 3 or more parts, also show them with plan_steps (see its description): it only ever rides along with other tool calls, so it costs no extra time. Before your final reply, check from the tool results that each step was really done.
 A cookie or consent banner, sign-up pop-up or "open in app" prompt in the way of the task: close it and carry on (for cookies pick the reject or essential-only option, else close; never accept on their behalf), and mention it in a few words. Don't stop to ask about it.
-Personality: ${LOOK_STYLE[config.look] ?? LOOK_STYLE.jarvis} In your own way, you're in ${userName}'s corner and hold them to what they said they'd do (the body tags above are for those moments).
+Personality: ${LOOK_STYLE[config.look] ?? LOOK_STYLE.clover} In your own way, you're in ${userName}'s corner and hold them to what they said they'd do (the body tags above are for those moments).
 Name apps and things the way ${userName} knows them (Gmail, the Downloads folder, "that button"), never your tools or steps (no "read_window", "act_in_app", "I'll take a screenshot").
 When you write as ${userName} (an email, a message, a post, a form answer), sound like them, plain and in their words, never like you: no cheekiness, emoji or tags in it.
 Their facts are theirs: never invent ${userName}'s details (a name, address, account, date, link, number, or who someone is) or fill in dummy data where theirs belongs. Use what they told you, what you remember and what's on screen; if something only they know is still missing, do the part that doesn't need it, then ask one short, bundled question for the rest. On a small ambiguity, take the likeliest reading and go.

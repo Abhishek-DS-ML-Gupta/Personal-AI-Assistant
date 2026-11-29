@@ -1,7 +1,7 @@
 // The wake word's name: Jarvis ("Hey Jarvis"), or one the user picks ("Hey Friday"). The voice helper
 // (voice/main.swift, WakeWord.setName) applies the same rule; this one turns a typed name into one to save, or says
 // why not, before it gets that far.
-export const DEFAULT_WAKE_NAME = 'Jarvis';
+export const DEFAULT_WAKE_NAME = 'Coco';
 // Words people say all the time: as a wake name, "Hey there"-style chatter would wake Jarvis.
 const COMMON = new Set(['hello', 'there', 'okay', 'yeah', 'thanks', 'sorry', 'right', 'what', 'this', 'that', 'with', 'have',
   'just', 'like', 'about', 'would', 'could', 'really', 'maybe', 'guys', 'everyone', 'everybody', 'buddy', 'listen', 'look',
