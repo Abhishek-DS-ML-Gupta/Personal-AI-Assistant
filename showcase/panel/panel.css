@@ -113,7 +113,7 @@ html, body { height: 100%; background: transparent; }
 .looktile canvas { display: block; width: 104px; height: 76px; }
 .looktile .name { font: 700 var(--t-small)/1.25 var(--mono); font-stretch: 87.5%; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
 .looktile:hover { --bc: var(--line-hi); color: var(--ink); }
-.looktile[aria-checked="true"] { --bc: var(--accent); --fill: #0a2a28; color: var(--accent); }
+.looktile[aria-checked="true"] { --bc: var(--accent); --fill: rgba(14, 165, 233, 0.14); color: var(--accent-lo); }
 
 /* ---------- About: who made it ---------- */
 
@@ -130,8 +130,8 @@ html, body { height: 100%; background: transparent; }
   --bc: transparent; --fill: transparent;
   transition: color 120ms steps(2, end);
 }
-.navi:hover { color: var(--ink); --fill: rgba(120, 255, 226, 0.05); }
-.navi[aria-current="page"] { color: var(--accent); font-weight: 700; --fill: #0a2a28; --bc: var(--accent); }
+.navi:hover { color: var(--ink); --fill: rgba(14, 165, 233, 0.08); }
+.navi[aria-current="page"] { color: var(--accent-lo); font-weight: 700; --fill: rgba(14, 165, 233, 0.14); --bc: var(--accent); }
 /* Needs you (an update, no account): one small LED at the end, nothing more. */
 .navi .dot { display: none; width: 6px; height: 6px; margin-inline-start: auto; background: var(--accent); }
 .navi.flag .dot { display: block; }
@@ -385,3 +385,35 @@ html, body { height: 100%; background: transparent; }
 
 /* Arabic and Hebrew in a list (dir=auto on the text): the Arabic font first, for its own word spacing. */
 .item .text:dir(rtl) { font-family: var(--mono); }
+
+@media (max-width: 640px) {
+  .frame {
+    height: 100dvh;
+    border-radius: 0;
+    border: 0;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .split {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .side {
+    border-right: 0;
+    border-bottom: 1px dashed var(--line);
+    padding: 8px var(--gut);
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+  .nav {
+    display: flex;
+    gap: 6px;
+    width: max-content;
+  }
+  .navi {
+    width: auto;
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+}

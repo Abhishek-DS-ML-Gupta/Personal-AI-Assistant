@@ -393,7 +393,7 @@
     // Bubble text: Martian Mono (0.7 em per letter), sized to the bubble's line grid.
     const fontPx = (t) => Math.round(CH * t * 0.64 * 2) / 2;
     const colW = (t) => fontPx(t) * 0.7 + 0.35;
-    const TEXT_INK = '#dcfff6', TEXT_ACCENT = '#78ffe2';
+    const TEXT_INK = '#111827', TEXT_ACCENT = '#0ea5e9';
     const T = () => clamp(k.P * 0.42, 1.4, 2.4);
     const G = R.glass;
     // Padding inside a bubble. The thinking tag is slim, one line, with its three dots before the words.
@@ -631,15 +631,13 @@
         ctx.save(); ctx.shadowColor = G.rgba(G.ACC, 0.8); ctx.shadowBlur = 6; ctx.fillStyle = G.HOT;
         ctx.fillRect(f.x + 8 + run * u, f.y - 0.25, 16, 1.5); ctx.restore();
       }
-      // Thinking: three small squares, one lit at a time; before the words when there are any.
+      // Thinking: animated ThinkingOrb (working, searching, solving, listening, connecting, composing, breathing).
       if (bb.kind === 'thought' && bb.cloud.x > 0.3) {
-        const dx = bb.text ? f.x + padX(bb) : f.x + (f.w - DOTS_W) / 2, cy = f.y + f.h / 2, lit = Math.floor(now * 5) % 3;
-        for (let i = 0; i < 3; i++) {
-          const on = i === lit;
-          ctx.save();
-          if (on) { ctx.shadowColor = G.rgba(G.ACC, 0.8); ctx.shadowBlur = 6; } else ctx.globalAlpha *= 0.55;
-          ctx.fillStyle = on ? G.ACC : G.MID; ctx.fillRect(Math.round(dx + i * 10), Math.round(cy - 2 - (on ? 1.5 : 0)), 4, 4);
-          ctx.restore();
+        const orbSize = 20;
+        const ox = bb.text ? f.x + padX(bb) + orbSize / 2 : f.x + f.w / 2, cy = f.y + f.h / 2;
+        if (window.ThinkingOrbs?.drawCanvas) {
+          const st = window.ThinkingOrbs.inferState(bb.text);
+          window.ThinkingOrbs.drawCanvas(ctx, ox, cy, orbSize, st, now);
         }
       }
       // Listening: the voice level as thin glowing bars under the transcript, a sweep while it's finished off.
@@ -721,7 +719,7 @@
       };
       let curFont = '';
       tctx.textBaseline = 'middle'; tctx.textAlign = 'left';
-      const ink = dim ? css(PAL[L - 2], 0.9) : TEXT_INK, accent = dim ? ink : TEXT_ACCENT;
+      const ink = dim ? '#4b5563' : TEXT_INK, accent = dim ? ink : TEXT_ACCENT;
       for (let li = first; li <= last; li++) {
         const line = lines[li], cy = (li - s0 + 0.5) * lh;
         // Lines scrolling past the top or bottom fade out instead of being cut in half.
@@ -812,11 +810,16 @@
       G.chrome(ctx, g.x, g.y, g.w, g.h, { edge: fail ? G.CORAL : G.ACC });
       const sx = g.x + 20, sy = g.y + g.h / 2;
       if (!st.status) {
-        const head = Math.floor(now * 14) % 8;
-        for (let i = 0; i < 8; i++) {
-          const a = (i / 8) * Math.PI * 2 - Math.PI / 2, d = (head - i + 8) % 8;
-          ctx.fillStyle = d === 0 ? G.HOT : d < 3 ? G.ACC : G.DEEP;
-          ctx.fillRect(Math.round(sx + Math.cos(a) * 5) - 1, Math.round(sy + Math.sin(a) * 5) - 1, 2, 2);
+        if (window.ThinkingOrbs?.drawCanvas) {
+          const orbState = window.ThinkingOrbs.inferState(`${verb} ${thing}`);
+          window.ThinkingOrbs.drawCanvas(ctx, sx, sy, 20, orbState, now);
+        } else {
+          const head = Math.floor(now * 14) % 8;
+          for (let i = 0; i < 8; i++) {
+            const a = (i / 8) * Math.PI * 2 - Math.PI / 2, d = (head - i + 8) % 8;
+            ctx.fillStyle = d === 0 ? G.HOT : d < 3 ? G.ACC : G.DEEP;
+            ctx.fillRect(Math.round(sx + Math.cos(a) * 5) - 1, Math.round(sy + Math.sin(a) * 5) - 1, 2, 2);
+          }
         }
         // Its progress along the bottom edge when known, else a light running along it.
         const run = g.w - 32;

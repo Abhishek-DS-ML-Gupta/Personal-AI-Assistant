@@ -8,23 +8,17 @@
 (() => {
   const R = window.Jarvis;
   const css = `
-.rp { --bg: #051214; --panel: #071a1c; --ink: #e8fffa; --ink-2: #b4d8d1; --ink-3: #8ab8b0; --accent: #78ffe2;
-  --line-hi: #2f7c74; --line-hot: #4fbfa9; --s: 2px; --ease: cubic-bezier(.2, .8, .2, 1);
-  --notch: polygon(
-    calc(var(--s) * 2) 0, calc(100% - var(--s) * 2) 0, calc(100% - var(--s) * 2) var(--s), calc(100% - var(--s)) var(--s),
-    calc(100% - var(--s)) calc(var(--s) * 2), 100% calc(var(--s) * 2), 100% calc(100% - var(--s) * 2),
-    calc(100% - var(--s)) calc(100% - var(--s) * 2), calc(100% - var(--s)) calc(100% - var(--s)),
-    calc(100% - var(--s) * 2) calc(100% - var(--s)), calc(100% - var(--s) * 2) 100%, calc(var(--s) * 2) 100%,
-    calc(var(--s) * 2) calc(100% - var(--s)), var(--s) calc(100% - var(--s)), var(--s) calc(100% - var(--s) * 2),
-    0 calc(100% - var(--s) * 2), 0 calc(var(--s) * 2), var(--s) calc(var(--s) * 2), var(--s) var(--s), calc(var(--s) * 2) var(--s));
+.rp { --bg: #eef3fb; --panel: rgba(255, 255, 255, 0.85); --ink: #111827; --ink-2: #3f4a5c; --ink-3: #6b778c; --accent: #0ea5e9;
+  --line-hi: rgba(148, 163, 184, 0.34); --line-hot: rgba(255, 255, 255, 0.92); --ease: cubic-bezier(.2, .8, .2, 1);
   position: fixed; z-index: 5; width: 380px; display: flex; flex-direction: column;
-  background: var(--line-hot); clip-path: var(--notch); padding: 2px; box-sizing: border-box;
-  font: 400 12.5px/1.6 "Apercu", ui-monospace, Menlo, monospace; color: var(--ink);
-  filter: drop-shadow(0 0 10px rgba(120, 255, 226, .18)) drop-shadow(0 8px 22px rgba(0, 0, 0, .45));
+  border-radius: 16px; background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(186, 230, 253, 0.7));
+  padding: 1px; box-sizing: border-box;
+  font: 400 12.5px/1.6 "Apercu", system-ui, -apple-system, sans-serif; color: var(--ink);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   opacity: 0; transform: translateX(-8px) scale(.98); transform-origin: top left;
   transition: opacity .16s var(--ease), transform .16s var(--ease); pointer-events: auto; cursor: default; }
 .rp.on { opacity: 1; transform: none; }
-.rp-in { background: rgba(5, 18, 20, .97); color: var(--ink); clip-path: var(--notch); display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.rp-in { background: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(241, 246, 255, 0.88)); backdrop-filter: blur(22px) saturate(180%); color: var(--ink); border-radius: 15px; display: flex; flex-direction: column; min-height: 0; flex: 1; }
 .rp-head { display: flex; align-items: center; gap: 8px; padding: 9px 8px 8px 14px; border-bottom: 1px solid #12302e; cursor: grab; touch-action: none; user-select: none; }
 .rp.drag .rp-head { cursor: grabbing; }
 .rp.drag { transition: none; }

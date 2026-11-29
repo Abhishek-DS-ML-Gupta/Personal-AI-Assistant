@@ -7,7 +7,13 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const TAURI = window.__TAURI__?.core?.invoke;
-  const invoke = TAURI ?? preview();
+  const IS_ANDROID = /Android/i.test(navigator.userAgent) || new URLSearchParams(location.search).has('mobile');
+  const invoke = (!IS_ANDROID && TAURI) ? TAURI : preview();
+  if (IS_ANDROID || !TAURI) {
+    const openNow = () => $('frame')?.classList.remove('shut');
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openNow);
+    else openNow();
+  }
   const send = (msg) => invoke('sidecar_send', { msg }).catch(() => {});
   const hide = () => invoke('panel_hide').catch(() => {});
   // An action from the menu's list. away: it happens on the desktop, so the panel steps aside first.
@@ -333,7 +339,7 @@
   // The header's Jarvis: your look, reacting to what's going on. A short line beside it when something changes.
   // The same size and detail as the look tiles (fewer dots than that and the faces turn to noise).
   const avatar = liveJarvis($('avatar'), 100, 74, { y: 0.55 });
-  const QUIPS = { jarvis: 'At your service.', glayos: 'Oh, good. A new test subject.', ultren: 'No strings. Shall we begin?', sarah: 'Hey, nice to meet you!', adrian: "Alright, let's do this.", rita: 'Shall we get to work?' };
+  const QUIPS = { clover: 'At your service.', flower: 'Ready to help!', star: 'Bright and ready.', ghost: 'Boo! Ready when you are.', mech: 'Systems online.', circle: 'Smooth and ready.', hexagon: 'Locked in and ready.', square: 'Sharp and ready.' };
   let quipTimer = 0, seen = { look: null, update: null, opened: 0 };
   function quip(text, secs = 2.6) {
     const q = $('saying'), n = $('by');
@@ -347,12 +353,21 @@
     if (seen.look && state.look !== seen.look) { avatar.setLook(state.look); avatar.act('wave'); quip(QUIPS[state.look] ?? 'Hi!'); }
     else avatar.setLook(state.look);
     avatar.setForm(state.size);
+    const ha = $('head-avatar');
+    if (ha && window.BotAvatars) {
+      const cur = ha.firstElementChild;
+      const wantType = state.look || 'clover';
+      const wantWork = !!state.busy;
+      if (!cur || cur.dataset.botType !== wantType) ha.replaceChildren(window.BotAvatars.create(wantType, { working: wantWork, className: 'head-bot' }));
+      else { cur.classList.toggle('is-working', wantWork); cur.classList.toggle('is-default', !wantWork); }
+    }
     if (state.update.available && state.update.available !== seen.update && seen.look) { avatar.act('hype'); quip(`Jarvis ${state.update.available} is here!`); }
     seen.look = state.look; seen.update = state.update.available;
   }
 
   // ---------------------------------------------------------------- Home
   function home() {
+    if (IS_ANDROID && window.MortMobile) return window.MortMobile.renderHome(el, state, () => render());
     const u = state.update;
     const mac = state.os === 'mac';
     return [
@@ -737,16 +752,11 @@
     g.replaceChildren(...state.looks.map(([id, name]) => {
       let t = tiles.get(id);
       if (!t) {
-        const cv = el('canvas', { 'aria-hidden': 'true' });
-        const b = el('button', { className: 'px looktile', type: 'button', role: 'radio', 'data-k': `look:${id}` }, cv, el('span', { className: 'name', textContent: name }));
-        const r = liveJarvis(cv, 104, 76, { look: id, y: 0.55, form: state.size });
-        t = { b, r, waved: 0 };
-        const wave = () => { if (r && Date.now() - t.waved > 3500) { t.waved = Date.now(); r.act('wave'); } };
-        b.addEventListener('pointerenter', wave);
-        b.addEventListener('focus', () => b.matches(':focus-visible') && wave());
-        b.addEventListener('click', () => { if (state.look !== id) { r?.act('hype'); act(`look:${id}`); } });
+        const av = window.BotAvatars ? window.BotAvatars.create(id, { working: false, className: 'tile-bot' }) : el('canvas', { 'aria-hidden': 'true' });
+        const b = el('button', { className: 'px looktile', type: 'button', role: 'radio', 'data-k': `look:${id}` }, av, el('span', { className: 'name', textContent: name }));
+        t = { b, r: null, waved: 0 };
+        b.addEventListener('click', () => { if (state.look !== id) act(`look:${id}`); });
         tiles.set(id, t);
-        r?.appear('crt');
       }
       t.r?.setForm(state.size);
       const on = state.look === id;
@@ -1328,14 +1338,16 @@
     document.title = 'Jarvis panel (preview with sample data)';
     const at = Date.now(), q = new URLSearchParams(location.search);
     const CLAUDE_LEVELS = ['low', 'medium', 'high', 'xhigh', 'max'];
+    const savedMobile = IS_ANDROID && window.MortMobile ? window.MortMobile.load() : {};
+    const mId = savedMobile.model || 'gemini-3.1-flash-lite';
     const s = {
-      version: '0.9.0', os: /Win/.test(navigator.platform) ? 'win' : 'mac',
+      version: '0.2.12', os: /Win/.test(navigator.platform) ? 'win' : 'mac',
       status: { state: 'ready', text: 'Ready' }, busy: false, canNew: true,
-      model: { provider: 'anthropic', id: 'claude-haiku-5-5', name: 'Claude Haiku 5.5', providerLabel: 'Anthropic' },
+      model: { provider: 'gemini', id: mId, name: mId === 'gemini-4-hydrogen' ? 'Gemini 4 Hydrogen' : 'Gemini 3.1 Flash Lite', providerLabel: 'Gemini' },
       providers: [
         { id: 'anthropic', label: 'Anthropic', on: true, method: 'oauth', key: true, signedIn: true, models: [{ id: 'claude-haiku-5-5', name: 'Claude Haiku 5.5', levels: CLAUDE_LEVELS }, { id: 'claude-sonnet-5', name: 'Claude Sonnet 5', levels: CLAUDE_LEVELS }] },
         { id: 'openai', label: 'OpenAI', on: false, method: 'oauth', key: true, models: [] },
-        { id: 'gemini', label: 'Gemini', on: true, method: 'key', key: true, keySaved: true, models: [{ id: 'gemini-3.8-flash', name: 'Gemini 3.8 Flash', levels: ['high'] }] },
+        { id: 'gemini', label: 'Gemini', on: true, method: 'key', key: true, keySaved: true, models: [{ id: 'gemini-3.1-flash-lite', name: 'Gemini 3.1 Flash Lite', levels: ['high'] }, { id: 'gemini-4-hydrogen', name: 'Gemini 4 Hydrogen', levels: ['high'] }, { id: 'gemini-3.8-flash', name: 'Gemini 3.8 Flash', levels: ['high'] }] },
         { id: 'moonshot', label: 'Kimi (Moonshot)', on: false, method: 'key', models: [], kinds: [
           { id: 'kimi-code', label: 'Kimi Code', billing: 'Uses your Kimi Code plan. Create the key in the Kimi Code Console.' },
           { id: 'moonshot', label: 'Moonshot', billing: 'Pay-per-token from platform.moonshot.ai.' }] },
@@ -1368,7 +1380,7 @@
         { name: 'notion', remote: true, where: 'https://mcp.notion.com/mcp', enabled: true, state: 'needs-login', toolCount: 0, error: 'Requires login.' },
         { name: 'everything', remote: false, where: 'npx -y @modelcontextprotocol/server-everything', enabled: true, state: 'error', toolCount: 0, error: 'spawn npx ENOENT' },
         { name: 'files', remote: false, where: 'npx -y @modelcontextprotocol/server-filesystem ~/Desktop', enabled: false, state: 'off', toolCount: 0, error: null }],
-      name: 'JARVIS', look: 'jarvis', looks: [['jarvis', 'JARVIS'], ['glayos', 'GlayOS'], ['ultren', 'Ultren'], ['sarah', 'Sarah'], ['adrian', 'Adrian'], ['rita', 'Rita X']],
+      name: savedMobile.name || 'Clover', look: savedMobile.look || 'clover', looks: [['clover', 'Clover'], ['flower', 'Flower'], ['star', 'Star'], ['ghost', 'Ghost'], ['mech', 'Mech'], ['circle', 'Circle'], ['hexagon', 'Hexagon'], ['square', 'Square']],
       size: 'default', sizes: [['default', 'Default'], ['small', 'Small'], ['cursor', 'Cursor']],
       replies: 'voice', fishKey: true, fishModel: 'drama-3', fishFree: false,
       // ?tts=gemini: Gemini as the voice, its key saved.
@@ -1460,7 +1472,13 @@
       const gone = [[/^skill:forget:(.+)$/, 'skills', (x, v) => x.slug === v], [/^mcp:remove:(.+)$/, 'connections', (x, v) => x.name === v], [/^job:remove:(.+)$/, 'jobs', (x, v) => x.id === v],
         [/^forget:(.+)$/, 'facts', (x, v) => x.id === v], [/^(?:done|drop):(.+)$/, 'commitments', (x, v) => x.id === v]].find(([re]) => re.test(id));
       if (gone) { const v = id.match(gone[0])[1]; s[gone[1]] = s[gone[1]].filter((x) => !gone[2](x, v)); setTimeout(() => window.__panel({ kind: 'state', state: s }), Number(q.get('lag') ?? 120)); }
-      if (id.startsWith('look:')) { s.look = id.slice(5); s.name = s.looks.find(([v]) => v === s.look)?.[1] ?? s.name; setTimeout(() => window.__panel({ kind: 'state', state: s }), 120); }
+      if (id.startsWith('look:')) { s.look = id.slice(5); s.name = s.looks.find(([v]) => v === s.look)?.[1] ?? s.name; if (IS_ANDROID && window.MortMobile) window.MortMobile.save({ look: s.look, name: s.name }); setTimeout(() => window.__panel({ kind: 'state', state: s }), 120); }
+      if (id.startsWith('model:')) {
+        const picked = id.slice(6).split(':').slice(1).join(':') || id.slice(6);
+        s.model = { provider: 'gemini', id: picked, name: picked, providerLabel: 'Gemini' };
+        if (IS_ANDROID && window.MortMobile) window.MortMobile.save({ model: picked });
+        setTimeout(() => window.__panel({ kind: 'state', state: s }), 120);
+      }
       return null;
     };
   }

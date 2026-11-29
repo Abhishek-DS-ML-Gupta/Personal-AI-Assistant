@@ -1,81 +1,24 @@
-# Mortassistant — Personal AI Assistant
+# Mortassistant (Personal AI Assistant)
 
 <p align="center">
-  <img src="slides/assets/jarvis/Mortassistant.gif" alt="Mortassistant AI Assistant" width="200">
+  <img src="slides/assets/jarvis/Mortassistant.gif" alt="Mortassistant" width="200">
 </p>
 
-<h3 align="center">Your Personal AI. Your Desktop. Your Intelligence.</h3>
-
-<p align="center">
-  A next-generation cross-platform AI desktop companion powered by Tauri, Rust, and Node.js.
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Desktop-blue">
-  <img src="https://img.shields.io/badge/Rust-Tauri-orange">
-  <img src="https://img.shields.io/badge/Node.js-22%2B-green">
-  <img src="https://img.shields.io/badge/License-AGPL--3.0-blue">
-</p>
+**Mortassistant** is a cross-platform AI companion built with **Tauri v2 (Rust)** and a **Node.js sidecar**, featuring a frosted milky-glass modern UI, **BotAvatars**, **ThinkingOrbs**, **Apercu** typography, voice interaction (`"Hey Coco"` wake word, Classic & Gemini Live), screen awareness, and Android `.apk` support.
 
 ---
 
-## Overview
-
-**Mortassistant** is a personal AI desktop companion designed to bring intelligent assistance directly to your desktop.
-
-Built with **Tauri (Rust)** and a **Node.js sidecar**, Mortassistant combines a premium frosted milky-glass interface with advanced AI capabilities, voice interaction, screen awareness, persistent memory, and desktop automation.
-
-It supports multiple AI providers, local models, and real-time voice conversations, making it a flexible personal AI workspace.
-
 ## Features
 
-### ✨ Premium Desktop Experience
-- Frosted milky-glass UI with translucent surfaces.
-- Animated `Mortassistant.gif` AI orb.
-- Floating Ask bar and interactive desktop overlay.
-- System tray / menu-bar panel.
-- Guided onboarding wizard.
-
-### 🎙️ Dual Voice Modes
-
-**Classic Voice Mode**
-- On-device speech-to-text.
-- AI text processing.
-- Text-to-speech integration.
-- Supports Fish Audio, Gemini TTS, and VoiceStudio.
-
-**Gemini Live Mode**
-- Real-time speech-to-speech interaction.
-- Natural conversational experience.
-- Default model: `gemini-4-hydrogen`.
-
-### 🧠 Multi-Provider AI Brain
-
-Connect multiple AI providers through one assistant:
-
-| Provider | Integration |
-|---|---|
-| Google Gemini | Gemini AI and Live |
-| Anthropic | Claude |
-| OpenAI | ChatGPT |
-| DeepSeek | DeepSeek models |
-| OpenRouter | Multiple AI models |
-| Ollama | Local AI models |
-| LM Studio | Local model runtime |
-
-### 🗂️ Second Brain & Persistent Memory
-- Connect your personal notes and second-brain folder.
-- Read-only evidence protection using `_raw`.
-- Persistent session memory.
-- Context-aware assistance.
-
-### 🛠️ Desktop Automation & Safety
-- File operations.
-- Shell commands.
-- Web search and fetching.
-- Screenshot and drawing tools.
-- Background AI agents.
-- Safety controls managed through `safety.mjs`.
+- **Frosted Milky-Glass UI & Apercu Typography**: Light, translucent glassmorphic interface styled with the **Apercu** font family across the tray panel, onboarding wizard, Ask bar, and desktop cards.
+- **8 BotAvatars (`default` & `working` states)**: Choose between `Clover`, `Flower`, `Star`, `Ghost`, `Mech`, `Circle`, `Hexagon`, and `Square` in Settings → Appearance.
+- **7 ThinkingOrbs States**: Animated orbs for `Working`, `Searching`, `Solving`, `Listening`, `Connecting`, `Composing`, and `Breathing` in thinking bubbles and active task tags.
+- **Voice & Wake Word (`"Hey Coco"`)**:
+  - **Classic (Windows / Linux / macOS)**: On-device speech-to-text (`voice-win` Parakeet), text brain, and text-to-speech (`Gemini`, `Fish Audio`, or `VoiceStudio`).
+  - **Live (macOS)**: Real-time speech-to-speech via Gemini Live (default model: `gemini-4-hydrogen`).
+- **Multi-Provider Brain**: Supports Gemini (`gemini-4-hydrogen`, `gemini-3.1-flash-lite`), Anthropic (Claude), OpenAI (ChatGPT), DeepSeek, OpenRouter, and local models (`Ollama`, `LM Studio`).
+- **Second Brain & Safety Guard**: Connects to your notes folder with read-only `_raw` protection and `safety.mjs` guardrails.
+- **Android Mobile UI**: Responsive mobile panel with `cargo tauri android build`.
 
 ---
 
@@ -84,130 +27,96 @@ Connect multiple AI providers through one assistant:
 ```text
 .
 ├── docs/
-│   ├── settings.classic.example.json
-│   └── settings.live.example.json
-│
+│   ├── settings.classic.example.json   # Classic voice mode config example
+│   └── settings.live.example.json      # Gemini Live mode config example
 ├── showcase/
-│   ├── desktop.html
-│   ├── onboarding/
-│   ├── panel/
-│   ├── jarvis/
-│   │   └── Mortassistant.gif
+│   ├── desktop.html                    # Desktop overlay stage
+│   ├── onboarding/                     # Onboarding wizard UI, styles & Apercu fonts
+│   ├── panel/                          # Responsive tray / mobile panel UI
+│   ├── jarvis/                         # BotAvatars, ThinkingOrbs, overlay scripts & Mortassistant.gif
 │   └── tauri/
-│       ├── build.sh
-│       ├── sidecar/
-│       └── src-tauri/
-│
-└── slides/
-    └── Presentation assets
+│       ├── build.sh                    # Bundles sidecar + builds desktop Tauri app
+│       ├── sidecar/                    # Node.js agent sidecar & tests
+│       └── src-tauri/                  # Rust Tauri shell, Windows helpers & Android target
+└── slides/                             # Presentation slides & assets
 ```
-
-## Prerequisites
-
-Before building Mortassistant, install:
-
-- **Node.js:** Version 22 or later.
-- **Rust & Cargo:** Stable toolchain using rustup.
-- **Windows:** Visual Studio Build Tools with Desktop development with C++ workload.
-- **Git Bash / MSYS2 UCRT64:** For development commands.
-
-## Installation & Quick Start
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/Abhishek-DS-ML-Gupta/Personal-AI-Assistant.git
-
-cd Personal-AI-Assistant
-```
-
-### 2. Install sidecar dependencies
-
-```bash
-cd showcase/tauri/sidecar
-
-npm ci
-```
-
-### 3. Run sidecar tests
-
-```bash
-npm test
-```
-
-### 4. Build and run the development application
-
-```bash
-cd ..
-
-./build.sh dev
-
-./src-tauri/target/debug/Mortassistant.exe
-```
-
-### 5. Build the release installer
-
-```bash
-./build.sh
-```
-
-The installer and application bundles are generated under:
-
-```text
-showcase/tauri/src-tauri/target/release/bundle/
-```
-
-## Configuration
-
-Example configurations are available in the `docs/` directory:
-
-- [Classic Voice Mode](docs/settings.classic.example.json)
-- [Gemini Live Mode](docs/settings.live.example.json)
-
-Configure the appropriate AI provider credentials and application settings before using the corresponding integrations.
-
-## Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| Tauri | Cross-platform desktop framework |
-| Rust | Native desktop backend |
-| Node.js | AI agent sidecar |
-| JavaScript | Application logic |
-| HTML / CSS | Desktop interface |
-| Gemini Live | Real-time voice interaction |
-| Ollama / LM Studio | Local AI inference |
-
-## License & Attribution
-
-Mortassistant contains modifications and additional functionality developed by **Abhishek Gupta**.
-
-Copyright (c) 2026 Abhishek Gupta.
-
-This project is derived from **Jarvis / Roamies**, which is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0-only)**.
-
-The original license terms continue to apply. See the [LICENSE](LICENSE) file for details.
 
 ---
 
-## Author
+## Prerequisites
 
-<p align="center">
-  <a href="https://github.com/Abhishek-DS-ML-Gupta">
-    <img src="https://github.com/Abhishek-DS-ML-Gupta.png" width="100" alt="Abhishek Gupta">
-  </a>
-</p>
+- **Node.js**: `>= 22` (tested on `v26.13.0`)
+- **Rust & Cargo**: Stable toolchain (`rustup`)
+- **Windows Desktop**: Visual Studio Build Tools (**Desktop development with C++** workload) and Git Bash / MSYS2 UCRT64
+- **Android `.apk`**: JDK 17, Android SDK (`platform-tools`, API 34+), Android NDK `27.2.12479018`, `tauri-cli`, and `aarch64-linux-android` target
 
-<h3 align="center">Abhishek Gupta</h3>
+---
 
-<p align="center">
-  AI Engineer · Developer · Open Source Contributor
-</p>
+## Quick Start (Desktop)
 
-<p align="center">
-  <a href="https://github.com/Abhishek-DS-ML-Gupta">GitHub</a>
-</p>
+1. **Install sidecar dependencies & run tests:**
+   ```bash
+   cd showcase/tauri/sidecar
+   npm ci
+   npm test
+   ```
 
-<p align="center">
-  Built with passion for personal AI and intelligent desktop experiences.
-</p>
+2. **Build & run the desktop app (dev build):**
+   ```bash
+   cd ..
+   ./build.sh dev
+   ./src-tauri/target/debug/Mortassistant.exe
+   ```
+
+3. **Build a release installer:**
+   ```bash
+   ./build.sh
+   ```
+   The installer/bundle is generated under `showcase/tauri/src-tauri/target/release/bundle/`.
+
+---
+
+## Quick Start (Android `.apk`)
+
+1. **Initialize the Android project (first time):**
+   ```bash
+   cd showcase/tauri/src-tauri
+   cargo tauri android init --ci
+   ```
+
+2. **Build the ARM64 debug `.apk`:**
+   ```bash
+   cargo tauri android build --apk --debug --target aarch64
+   ```
+   Output: `showcase/tauri/src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk`
+
+3. **Install on a connected phone via ADB:**
+   ```bash
+   "$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe" install -r "src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk"
+   ```
+
+---
+
+## Shortcuts (Windows)
+
+- `Ctrl+Shift+S` — Open floating **Ask** bar
+- `Ctrl+Shift+A` — **Ask About an Area** (drag-select screen region)
+- `Ctrl+Shift+L` — **List / Reminders**
+- `Ctrl+Alt` — **Push-to-talk** (hold to speak, or circle an element while speaking)
+
+---
+
+## Configuration
+
+Example configurations are provided in `docs/`:
+- [Classic mode example](docs/settings.classic.example.json)
+- [Live mode example (`gemini-4-hydrogen`)](docs/settings.live.example.json)
+
+---
+
+## License & Attribution
+
+Mortassistant (modifications) — Copyright (c) 2026 Abhishek Gupta.
+
+Forked from **Jarvis / Roamies**, licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0-only)**.
+See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for license terms and third-party notices.

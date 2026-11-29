@@ -80,6 +80,19 @@ body {
 .shell { display: grid; grid-template-columns: 300px 1fr; grid-template-rows: minmax(0, 1fr); height: 100vh; }
 .stage { position: relative; }
 /* Glossy orb avatar for Mortassistant.gif on the onboarding stage. */
+/* Glossy BotAvatar styling with .is-default and .is-working states. */
+.bot-avatar { display: inline-flex; align-items: center; justify-content: center; flex: none; filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.14)); }
+.bot-avatar svg { width: 100%; height: 100%; display: block; }
+.bot-avatar.is-default { animation: bot-float 3.2s ease-in-out infinite; }
+.bot-avatar.is-default .bot-eyes { transform-origin: 50% 49%; animation: bot-blink 4.5s ease-in-out infinite; }
+.bot-avatar.is-working { animation: bot-work 0.9s ease-in-out infinite; filter: drop-shadow(0 8px 18px rgba(14, 165, 233, 0.35)); }
+.bot-avatar.is-working .bot-eyes { transform-origin: 50% 49%; animation: bot-scan 0.9s ease-in-out infinite; }
+@keyframes bot-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes bot-work { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.06); } }
+@keyframes bot-blink { 0%, 44%, 50%, 100% { transform: scaleY(1); } 47% { transform: scaleY(0.12); } }
+@keyframes bot-scan { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(2px); } }
+.head-bot { width: 54px; height: 54px; margin: 4px 6px 4px 10px; }
+.tile-bot { width: 52px; height: 52px; margin: 6px auto 2px; }
 .jarvis-gif {
   position: fixed; left: 66px; top: 185px; width: 168px; height: 168px;
   border-radius: 50%; object-fit: cover; pointer-events: none;

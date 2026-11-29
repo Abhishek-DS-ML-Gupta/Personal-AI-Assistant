@@ -9,10 +9,10 @@
 
   // ---------------------------------------------------------------- look
   const P = 4, MONO = '"Apercu", ui-monospace, monospace', DOTO = '"Apercu", ui-monospace, monospace';
-  const ACC = '#78ffe2', HOT = '#e6fffa', MID = '#28c4b8', DEEP = '#0e5c60', EDGE = 'rgba(3,39,34,0.6)';
-  const GLASS = 'rgba(6,22,24,0.94)', TEXT = '#dcfff6', DIM = '#8ab8b0', INKDARK = '#032722';
-  const TONES = { accent: ACC, teal: '#78ffe2', amber: '#ffcf5c', coral: '#ff8a7a', lilac: '#b9a4ff', sky: '#7cc8ff', lime: '#b6f36b', red: '#ff6b6b', white: '#e8fffa' };
-  const LED = ['#051214', '#0e5c60', '#28c4b8', '#78ffe2', '#e6fffa'];
+  const ACC = '#0ea5e9', HOT = '#ffffff', MID = '#38bdf8', DEEP = '#0284c7', EDGE = 'rgba(255,255,255,0.92)';
+  const GLASS = 'rgba(255,255,255,0.92)', TEXT = '#111827', DIM = '#4b5563', INKDARK = '#ffffff';
+  const TONES = { accent: ACC, teal: '#0ea5e9', amber: '#d97706', coral: '#dc2626', lilac: '#7c3aed', sky: '#0284c7', lime: '#16a34a', red: '#dc2626', white: '#111827' };
+  const LED = ['#e2e8f0', '#93c5fd', '#38bdf8', '#0ea5e9', '#0284c7'];
   const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   const tone = (t) => TONES[t] || ACC;
   const now = () => performance.now() / 1000;

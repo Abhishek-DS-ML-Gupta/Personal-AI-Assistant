@@ -51,7 +51,7 @@
       // default) or a character from jarvis/people.js ('sarah', 'adrian', 'rita', 'ultren', 'glayos'). Moves, sizes and
       // everything else are shared. Any other look (a gone one) is JARVIS; 'classic', the goo blob and its arrow, is
       // only drawn when a page has no jarvis.js.
-      const drawn = (l) => (l === 'jarvis' ? Jarvis.jarvis : Jarvis.people?.[l]);
+      const drawn = (l) => (window.BotAvatars?.TYPES?.includes(l) ? { isBot: true } : l === 'jarvis' ? Jarvis.jarvis : Jarvis.people?.[l]);
       const pickLook = (l) => (drawn(l) ? l : drawn('jarvis') ? 'jarvis' : 'classic');
       let look = pickLook(typeof location !== 'undefined' ? new URLSearchParams(location.search).get('look') : null);
       const jst = { spin: 0, dt: 0.016 };
@@ -483,6 +483,12 @@
       const drawLook = (bx, by, env) => {
         const J = drawn(look);
         if (!J) return;
+        if (J.isBot) {
+          const pad = R * 1.5;
+          dx0 = Math.min(dx0, Math.floor((bx - pad) / P)); dx1 = Math.max(dx1, Math.ceil((bx + pad) / P));
+          dy0 = Math.min(dy0, Math.floor((by - pad) / P)); dy1 = Math.max(dy1, Math.ceil((by + pad) / P));
+          return;
+        }
         const A = act?.name;
         Object.assign(jst, {
           t, mode: pose?.mode ?? null, heard: pose?.heard, voice: window.Jarvis.voiceOut?.playing() ? window.Jarvis.voiceOut.level() : null, act: A ?? null, actA: act?.a ?? 0,
@@ -906,6 +912,11 @@
             ctx.translate(bx, by - mx.lift); ctx.rotate(mx.rot); ctx.scale(Math.max(mx.sx, 0.0001), Math.max(mx.sy, 0.0001)); ctx.translate(-bx, -by);
           }
           if (!crt || crt.sx > 0.01) ctx.drawImage(off, sx, sy, sw, sh, X, Y, DW, DH);
+          if (window.BotAvatars?.TYPES?.includes(look) && (!crt || crt.sx > 0.01)) {
+            window.BotAvatars.drawCanvas(ctx, bx, by, form === 'cursor' ? Math.max(10, R * 0.65) : R, look, {
+              working: !!(pose?.mode || act), t, lookX: face.lookX, lookY: face.lookY, open: face.open,
+            });
+          }
           if (crt && crt.flash > 0.01 && crt.sx > 0.01) {
             // over-exposed tube warming up / cooling down
             ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = crt.flash * 0.85;
