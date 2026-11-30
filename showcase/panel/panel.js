@@ -7,9 +7,8 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const TAURI = window.__TAURI__?.core?.invoke;
-  const IS_ANDROID = /Android/i.test(navigator.userAgent) || new URLSearchParams(location.search).has('mobile');
-  const invoke = (!IS_ANDROID && TAURI) ? TAURI : preview();
-  if (IS_ANDROID || !TAURI) {
+  const invoke = TAURI ?? preview();
+  if (!TAURI) {
     const openNow = () => $('frame')?.classList.remove('shut');
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openNow);
     else openNow();
@@ -368,7 +367,6 @@
 
   // ---------------------------------------------------------------- Home
   function home() {
-    if (IS_ANDROID && window.MortMobile) return window.MortMobile.renderHome(el, state, () => render());
     const u = state.update;
     const mac = state.os === 'mac';
     return [
@@ -902,14 +900,6 @@
   // The keys that work from anywhere. On Wayland no app may hold its own, so it lists the commands to bind instead.
   const SHORTCUT_LABELS = { summon: 'Show or hide me', snap: 'Ask about an area', list: 'Your list' };
   function shortcutsPage() {
-    if (IS_ANDROID) {
-      return [
-        group('Android Controls', 'Touch & voice shortcuts on your phone.', null,
-          el('div', { className: 'setting' }, el('span', {}, 'Voice input', el('small', { textContent: 'Tap Mic on Home to speak your question' }))),
-          el('div', { className: 'setting' }, el('span', {}, 'Send message', el('small', { textContent: 'Tap Send or press Enter on keyboard' }))),
-          toggle('Speak replies aloud', 'Use Android speech synthesis for replies', state.replies !== 'text', () => act('replies'), 'android-replies')),
-      ];
-    }
     const b = state.bind, sc = state.shortcuts, w = state.writeKeys;
     if (b) {
       return [group('Shortcuts', 'Add these as custom shortcuts in your keyboard settings, with any keys you like.', null,
@@ -1347,12 +1337,10 @@
     document.title = 'Jarvis panel (preview with sample data)';
     const at = Date.now(), q = new URLSearchParams(location.search);
     const CLAUDE_LEVELS = ['low', 'medium', 'high', 'xhigh', 'max'];
-    const savedMobile = IS_ANDROID && window.MortMobile ? window.MortMobile.load() : {};
-    const mId = savedMobile.model || 'gemini-3.1-flash-lite';
     const s = {
       version: '0.2.12', os: /Win/.test(navigator.platform) ? 'win' : 'mac',
       status: { state: 'ready', text: 'Ready' }, busy: false, canNew: true,
-      model: { provider: 'gemini', id: mId, name: mId === 'gemini-4-hydrogen' ? 'Gemini 4 Hydrogen' : 'Gemini 3.1 Flash Lite', providerLabel: 'Gemini' },
+      model: { provider: 'gemini', id: 'gemini-3.1-flash-lite', name: 'Gemini 3.1 Flash Lite', providerLabel: 'Gemini' },
       providers: [
         { id: 'anthropic', label: 'Anthropic', on: true, method: 'oauth', key: true, signedIn: true, models: [{ id: 'claude-haiku-5-5', name: 'Claude Haiku 5.5', levels: CLAUDE_LEVELS }, { id: 'claude-sonnet-5', name: 'Claude Sonnet 5', levels: CLAUDE_LEVELS }] },
         { id: 'openai', label: 'OpenAI', on: false, method: 'oauth', key: true, models: [] },
@@ -1389,7 +1377,7 @@
         { name: 'notion', remote: true, where: 'https://mcp.notion.com/mcp', enabled: true, state: 'needs-login', toolCount: 0, error: 'Requires login.' },
         { name: 'everything', remote: false, where: 'npx -y @modelcontextprotocol/server-everything', enabled: true, state: 'error', toolCount: 0, error: 'spawn npx ENOENT' },
         { name: 'files', remote: false, where: 'npx -y @modelcontextprotocol/server-filesystem ~/Desktop', enabled: false, state: 'off', toolCount: 0, error: null }],
-      name: savedMobile.name || 'Clover', look: savedMobile.look || 'clover', looks: [['clover', 'Clover'], ['flower', 'Flower'], ['star', 'Star'], ['ghost', 'Ghost'], ['mech', 'Mech'], ['circle', 'Circle'], ['hexagon', 'Hexagon'], ['square', 'Square']],
+      name: 'Clover', look: 'clover', looks: [['clover', 'Clover'], ['flower', 'Flower'], ['star', 'Star'], ['ghost', 'Ghost'], ['mech', 'Mech'], ['circle', 'Circle'], ['hexagon', 'Hexagon'], ['square', 'Square']],
       size: 'default', sizes: [['default', 'Default'], ['small', 'Small'], ['cursor', 'Cursor']],
       replies: 'voice', fishKey: true, fishModel: 'drama-3', fishFree: false,
       // ?tts=gemini: Gemini as the voice, its key saved.
@@ -1481,13 +1469,12 @@
       const gone = [[/^skill:forget:(.+)$/, 'skills', (x, v) => x.slug === v], [/^mcp:remove:(.+)$/, 'connections', (x, v) => x.name === v], [/^job:remove:(.+)$/, 'jobs', (x, v) => x.id === v],
         [/^forget:(.+)$/, 'facts', (x, v) => x.id === v], [/^(?:done|drop):(.+)$/, 'commitments', (x, v) => x.id === v]].find(([re]) => re.test(id));
       if (gone) { const v = id.match(gone[0])[1]; s[gone[1]] = s[gone[1]].filter((x) => !gone[2](x, v)); setTimeout(() => window.__panel({ kind: 'state', state: s }), Number(q.get('lag') ?? 120)); }
-      if (id.startsWith('look:')) { s.look = id.slice(5); s.name = s.looks.find(([v]) => v === s.look)?.[1] ?? s.name; if (IS_ANDROID && window.MortMobile) window.MortMobile.save({ look: s.look, name: s.name }); setTimeout(() => window.__panel({ kind: 'state', state: s }), 80); }
+      if (id.startsWith('look:')) { s.look = id.slice(5); s.name = s.looks.find(([v]) => v === s.look)?.[1] ?? s.name; setTimeout(() => window.__panel({ kind: 'state', state: s }), 80); }
       if (id.startsWith('model:')) {
         const raw = id.slice(6);
         const picked = raw.includes(':') ? raw.split(':').slice(1).join(':') : raw;
         const prov = raw.includes(':') ? raw.split(':')[0] : 'gemini';
         s.model = { provider: prov, id: picked, name: picked, providerLabel: prov === 'gemini' ? 'Gemini' : prov };
-        if (IS_ANDROID && window.MortMobile) window.MortMobile.save({ model: picked });
         setTimeout(() => window.__panel({ kind: 'state', state: s }), 80);
       }
       if (id === 'sound') { s.sound = !s.sound; setTimeout(() => window.__panel({ kind: 'state', state: s }), 80); }
@@ -1505,7 +1492,6 @@
       if (id === 'brieftodoist' && s.brief) { s.brief.todoist = !s.brief.todoist; setTimeout(() => window.__panel({ kind: 'state', state: s }), 80); }
       if (id === 'update') { s.update.result = { ok: true, at: Date.now() }; setTimeout(() => window.__panel({ kind: 'state', state: s }), 120); }
       if (args.msg?.type === 'panel_geminikey' && typeof args.msg.key === 'string') {
-        if (IS_ANDROID && window.MortMobile) window.MortMobile.save({ geminiKey: args.msg.key.trim() });
         setTimeout(() => window.__panel({ kind: 'note', text: 'Gemini API key saved.' }), 80);
       }
       return null;

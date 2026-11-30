@@ -4,7 +4,7 @@
   <img src="slides/assets/jarvis/Mortassistant.gif" alt="Mortassistant" width="200">
 </p>
 
-**Mortassistant** is a cross-platform AI companion built with **Tauri v2 (Rust)** and a **Node.js sidecar**, featuring a frosted milky-glass modern UI, **BotAvatars**, **ThinkingOrbs**, **Apercu** typography, voice interaction (`"Hey Coco"` wake word, Classic & Gemini Live), screen awareness, and Android `.apk` support.
+**Mortassistant** is a cross-platform AI desktop companion built with **Tauri v2 (Rust)** and a **Node.js sidecar**, featuring a frosted milky-glass modern UI, **BotAvatars**, **ThinkingOrbs**, **Apercu** typography, voice interaction (`"Hey Coco"` wake word, Classic & Gemini Live), and screen awareness.
 
 ---
 
@@ -18,7 +18,6 @@
   - **Live (macOS)**: Real-time speech-to-speech via Gemini Live (default model: `gemini-4-hydrogen`).
 - **Multi-Provider Brain**: Supports Gemini (`gemini-4-hydrogen`, `gemini-3.1-flash-lite`), Anthropic (Claude), OpenAI (ChatGPT), DeepSeek, OpenRouter, and local models (`Ollama`, `LM Studio`).
 - **Second Brain & Safety Guard**: Connects to your notes folder with read-only `_raw` protection and `safety.mjs` guardrails.
-- **Android Mobile UI**: Responsive mobile panel with `cargo tauri android build`.
 
 ---
 
@@ -37,7 +36,7 @@
 │   └── tauri/
 │       ├── build.sh                    # Bundles sidecar + builds desktop Tauri app
 │       ├── sidecar/                    # Node.js agent sidecar & tests
-│       └── src-tauri/                  # Rust Tauri shell, Windows helpers & Android target
+│       └── src-tauri/                  # Rust Tauri shell & Windows helpers
 └── slides/                             # Presentation slides & assets
 ```
 
@@ -48,7 +47,6 @@
 - **Node.js**: `>= 22` (tested on `v26.13.0`)
 - **Rust & Cargo**: Stable toolchain (`rustup`)
 - **Windows Desktop**: Visual Studio Build Tools (**Desktop development with C++** workload) and Git Bash / MSYS2 UCRT64
-- **Android `.apk`**: JDK 17, Android SDK (`platform-tools`, API 34+), Android NDK `27.2.12479018`, `tauri-cli`, and `aarch64-linux-android` target
 
 ---
 
@@ -73,27 +71,6 @@
    ./build.sh
    ```
    The installer/bundle is generated under `showcase/tauri/src-tauri/target/release/bundle/`.
-
----
-
-## Quick Start (Android `.apk`)
-
-1. **Initialize the Android project (first time):**
-   ```bash
-   cd showcase/tauri/src-tauri
-   cargo tauri android init --ci
-   ```
-
-2. **Build the ARM64 debug `.apk`:**
-   ```bash
-   cargo tauri android build --apk --debug --target aarch64
-   ```
-   Output: `showcase/tauri/src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk`
-
-3. **Install on a connected phone via ADB:**
-   ```bash
-   "$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe" install -r "src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk"
-   ```
 
 ---
 
