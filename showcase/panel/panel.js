@@ -1472,12 +1472,28 @@
       const gone = [[/^skill:forget:(.+)$/, 'skills', (x, v) => x.slug === v], [/^mcp:remove:(.+)$/, 'connections', (x, v) => x.name === v], [/^job:remove:(.+)$/, 'jobs', (x, v) => x.id === v],
         [/^forget:(.+)$/, 'facts', (x, v) => x.id === v], [/^(?:done|drop):(.+)$/, 'commitments', (x, v) => x.id === v]].find(([re]) => re.test(id));
       if (gone) { const v = id.match(gone[0])[1]; s[gone[1]] = s[gone[1]].filter((x) => !gone[2](x, v)); setTimeout(() => window.__panel({ kind: 'state', state: s }), Number(q.get('lag') ?? 120)); }
-      if (id.startsWith('look:')) { s.look = id.slice(5); s.name = s.looks.find(([v]) => v === s.look)?.[1] ?? s.name; if (IS_ANDROID && window.MortMobile) window.MortMobile.save({ look: s.look, name: s.name }); setTimeout(() => window.__panel({ kind: 'state', state: s }), 120); }
+      if (id.startsWith('look:')) { s.look = id.slice(5); s.name = s.looks.find(([v]) => v === s.look)?.[1] ?? s.name; if (IS_ANDROID && window.MortMobile) window.MortMobile.save({ look: s.look, name: s.name }); setTimeout(() => window.__panel({ kind: 'state', state: s }), 80); }
       if (id.startsWith('model:')) {
-        const picked = id.slice(6).split(':').slice(1).join(':') || id.slice(6);
-        s.model = { provider: 'gemini', id: picked, name: picked, providerLabel: 'Gemini' };
+        const raw = id.slice(6);
+        const picked = raw.includes(':') ? raw.split(':').slice(1).join(':') : raw;
+        const prov = raw.includes(':') ? raw.split(':')[0] : 'gemini';
+        s.model = { provider: prov, id: picked, name: picked, providerLabel: prov === 'gemini' ? 'Gemini' : prov };
         if (IS_ANDROID && window.MortMobile) window.MortMobile.save({ model: picked });
-        setTimeout(() => window.__panel({ kind: 'state', state: s }), 120);
+        setTimeout(() => window.__panel({ kind: 'state', state: s }), 80);
+      }
+      if (id === 'sound') { s.sound = !s.sound; setTimeout(() => window.__panel({ kind: 'state', state: s }), 80); }
+      if (id === 'actions') { s.actions = !s.actions; setTimeout(() => window.__panel({ kind: 'state', state: s }), 80); }
+      if (id === 'skipallow') { s.skipAllow = !s.skipAllow; setTimeout(() => window.__panel({ kind: 'state', state: s }), 80); }
+      if (id === 'replies' || id.startsWith('replies:')) { s.replies = id.startsWith('replies:') ? id.slice(8) : (s.replies === 'voice' ? 'text' : 'voice'); setTimeout(() => window.__panel({ kind: 'state', state: s }), 80); }
+      if (id === 'wakeword' && s.voice) { s.voice.wakeWord = !s.voice.wakeWord; setTimeout(() => window.__panel({ kind: 'state', state: s }), 80); }
+      if (id === 'mutetalk' && s.voice) { s.voice.mute = !s.voice.mute; setTimeout(() => window.__panel({ kind: 'state', state: s }), 80); }
+      if (id.startsWith('geminimodel:')) { s.geminiModel = id.slice(12); setTimeout(() => window.__panel({ kind: 'state', state: s }), 80); }
+      if (id.startsWith('geminivoice:')) { s.geminiVoice = id.slice(12); setTimeout(() => window.__panel({ kind: 'state', state: s }), 80); }
+      if (id.startsWith('fishmodel:')) { s.fishModel = id.slice(10); setTimeout(() => window.__panel({ kind: 'state', state: s }), 80); }
+      if (id === 'update') { s.update.result = { ok: true, at: Date.now() }; setTimeout(() => window.__panel({ kind: 'state', state: s }), 120); }
+      if (args.msg?.type === 'panel_geminikey' && typeof args.msg.key === 'string') {
+        if (IS_ANDROID && window.MortMobile) window.MortMobile.save({ geminiKey: args.msg.key.trim() });
+        setTimeout(() => window.__panel({ kind: 'note', text: 'Gemini API key saved.' }), 80);
       }
       return null;
     };

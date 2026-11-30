@@ -22,8 +22,15 @@
     } catch {}
   }
 
+  function normalizeGeminiModel(raw) {
+    let m = String(raw || '').trim();
+    if (m.includes(':')) m = m.split(':').pop().trim();
+    return /^gemini-[a-z0-9._-]+$/i.test(m) ? m : 'gemini-3.1-flash-lite';
+  }
+
   async function callGemini(model, apiKey, body) {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    const clean = normalizeGeminiModel(model);
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(clean)}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify(body),
@@ -36,7 +43,7 @@
     const cfg = load();
     const apiKey = (cfg.geminiKey || '').trim();
     if (!apiKey) throw new Error('Please paste your Gemini API key first.');
-    const preferred = cfg.model || state?.model?.id || (typeof state?.model === 'string' ? state.model : null) || 'gemini-3.1-flash-lite';
+    const preferred = normalizeGeminiModel(cfg.model || state?.model?.id || (typeof state?.model === 'string' ? state.model : ''));
     const order = [preferred, 'gemini-3.1-flash-lite', 'gemini-3.8-flash'].filter((v, i, a) => v && a.indexOf(v) === i);
     const history = (cfg.chat || []).slice(-10).map((m) => ({
       role: m.role === 'assistant' ? 'model' : 'user',
@@ -58,7 +65,7 @@
         return reply || 'Done.';
       }
       lastErr = data?.error?.message || `HTTP ${status}`;
-      if (status !== 429 && status !== 404) break;
+      if (status !== 429 && status !== 404 && status !== 400) break;
     }
     throw new Error(lastErr);
   }
