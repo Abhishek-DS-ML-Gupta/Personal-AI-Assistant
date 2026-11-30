@@ -31,6 +31,7 @@
     for (const [k, v] of Object.entries(props)) {
       if (v == null || v === false) continue;
       if (k === 'on') for (const [ev, f] of Object.entries(v)) n.addEventListener(ev, f);
+      else if (k === 'style') n.style.cssText = String(v);
       else if (k.startsWith('aria-') || k === 'role' || k.startsWith('data-')) n.setAttribute(k, String(v));
       else n[k] = v;
     }
@@ -901,6 +902,14 @@
   // The keys that work from anywhere. On Wayland no app may hold its own, so it lists the commands to bind instead.
   const SHORTCUT_LABELS = { summon: 'Show or hide me', snap: 'Ask about an area', list: 'Your list' };
   function shortcutsPage() {
+    if (IS_ANDROID) {
+      return [
+        group('Android Controls', 'Touch & voice shortcuts on your phone.', null,
+          el('div', { className: 'setting' }, el('span', {}, 'Voice input', el('small', { textContent: 'Tap Mic on Home to speak your question' }))),
+          el('div', { className: 'setting' }, el('span', {}, 'Send message', el('small', { textContent: 'Tap Send or press Enter on keyboard' }))),
+          toggle('Speak replies aloud', 'Use Android speech synthesis for replies', state.replies !== 'text', () => act('replies'), 'android-replies')),
+      ];
+    }
     const b = state.bind, sc = state.shortcuts, w = state.writeKeys;
     if (b) {
       return [group('Shortcuts', 'Add these as custom shortcuts in your keyboard settings, with any keys you like.', null,
@@ -1490,6 +1499,10 @@
       if (id.startsWith('geminimodel:')) { s.geminiModel = id.slice(12); setTimeout(() => window.__panel({ kind: 'state', state: s }), 80); }
       if (id.startsWith('geminivoice:')) { s.geminiVoice = id.slice(12); setTimeout(() => window.__panel({ kind: 'state', state: s }), 80); }
       if (id.startsWith('fishmodel:')) { s.fishModel = id.slice(10); setTimeout(() => window.__panel({ kind: 'state', state: s }), 80); }
+      if (id.startsWith('talk:') && s.shortcuts?.talk) { s.shortcuts.talk.value = id.slice(5); setTimeout(() => window.__panel({ kind: 'state', state: s }), 80); }
+      if (id.startsWith('write:') && s.writeKeys) { s.writeKeys.value = id.slice(6); setTimeout(() => window.__panel({ kind: 'state', state: s }), 80); }
+      if (id === 'morningbrief' && s.brief) { s.brief.on = !s.brief.on; setTimeout(() => window.__panel({ kind: 'state', state: s }), 80); }
+      if (id === 'brieftodoist' && s.brief) { s.brief.todoist = !s.brief.todoist; setTimeout(() => window.__panel({ kind: 'state', state: s }), 80); }
       if (id === 'update') { s.update.result = { ok: true, at: Date.now() }; setTimeout(() => window.__panel({ kind: 'state', state: s }), 120); }
       if (args.msg?.type === 'panel_geminikey' && typeof args.msg.key === 'string') {
         if (IS_ANDROID && window.MortMobile) window.MortMobile.save({ geminiKey: args.msg.key.trim() });
